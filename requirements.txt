@@ -1,0 +1,5 @@
+Flask
+cryptography
+numpy
+pillow
+Pillow==10.4.0

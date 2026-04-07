@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StegoLab — Advanced Steganography Tool</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">STEGO<span class="accent">LAB</span></span>
+      </div>
+      <p class="tagline">LSB Image Steganography // Conceal. Extract. Expand.</p>
+    </div>
+    <div class="header-line"></div>
+  </header>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main>
+
+    <!-- ── TAB SWITCHER ── -->
+    <div class="tabs">
+      <button class="tab active" data-tab="encode">
+        <span class="tab-icon">⬇</span> ENCODE
+      </button>
+      <button class="tab" data-tab="decode">
+        <span class="tab-icon">⬆</span> DECODE
+      </button>
+      <button class="tab" data-tab="analyze">
+        <span class="tab-icon">🔍</span> ANALYZE
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ENCODE PANEL
+    ══════════════════════════════════════════ -->
+    <section id="encode-panel" class="panel active">
+      <div class="panel-header">
+        <h2>Hide a Message</h2>
+        <p class="panel-desc">
+          Embed a secret message into a PNG image using the
+          <strong>LSB (Least Significant Bit)</strong> method.
+          The output image is visually identical to the original.
+        </p>
+      </div>
+
+      <form id="encode-form">
+
+        <!-- Image Upload -->
+        <div class="field">
+          <label for="enc-image">Cover Image <span class="badge">PNG / BMP</span></label>
+          <div class="drop-zone" id="enc-drop-zone">
+            <input type="file" id="enc-image" name="image" accept=".png,.bmp" hidden />
+            <div class="drop-inner">
+              <span class="drop-icon">⬡</span>
+              <p>Drag & drop image here<br /><small>or click to browse</small></p>
+            </div>
+            <div class="file-preview" id="enc-preview" hidden>
+              <img id="enc-thumb" src="" alt="preview" />
+              <div class="file-info">
+                <span id="enc-filename"></span>
+                <button type="button" class="clear-btn" id="enc-clear">✕ Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secret Selection -->
+        <div class="field">
+          <label>Payload Type</label>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn active" data-mode="text">TEXT</button>
+            <button type="button" class="toggle-btn" data-mode="file">FILE</button>
+          </div>
+        </div>
+
+        <!-- Secret Message -->
+        <div id="text-input-group" class="field">
+          <label for="enc-message">Secret Message</label>
+          <textarea
+            id="enc-message"
+            name="message"
+            placeholder="Type your secret message here…"
+            rows="4"
+          ></textarea>
+        </div>
+
+        <!-- Secret File -->
+        <div id="file-input-group" class="field" hidden>
+          <label for="enc-secret-file">Secret File</label>
+          <input type="file" id="enc-secret-file" name="secret_file" class="file-input-minimal" />
+        </div>
+
+        <div class="char-info">
+          <span id="enc-char-count">0 bytes</span>
+          <span id="enc-capacity" class="muted"></span>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="enc-password">
+            Encryption Password
+            <span class="badge">REQUIRED</span>
+          </label>
+          <div class="pw-wrap">
+            <input
+              type="password"
+              id="enc-password"
+              name="password"
+              placeholder="Min 8 characters recommended"
+              required
+            />
+            <button type="button" class="eye-btn" data-target="enc-password">👁</button>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-primary" id="enc-submit">
+          <span class="btn-label">ENCODE &amp; DOWNLOAD</span>
+          <span class="btn-spinner" hidden>◌</span>
+        </button>
+
+      </form>
+
+      <!-- Result area -->
+      <div id="enc-result" class="result-box" hidden></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         DECODE PANEL
+    ══════════════════════════════════════════ -->
+    <section id="decode-panel" class="panel">
+      <div class="panel-header">
+        <h2>Extract a Message</h2>
+        <p class="panel-desc">
+          Upload a stego-image to extract its hidden payload.
+          Only images encoded with this tool (LSB method) will yield valid results.
+        </p>
+      </div>
+
+      <form id="decode-form">
+
+        <!-- Image Upload -->
+        <div class="field">
+          <label for="dec-image">Stego Image <span class="badge">PNG / BMP</span></label>
+          <div class="drop-zone" id="dec-drop-zone">
+            <input type="file" id="dec-image" name="image" accept=".png,.bmp" hidden />
+            <div class="drop-inner">
+              <span class="drop-icon">⬡</span>
+              <p>Drag & drop stego image<br /><small>or click to browse</small></p>
+            </div>
+            <div class="file-preview" id="dec-preview" hidden>
+              <img id="dec-thumb" src="" alt="preview" />
+              <div class="file-info">
+                <span id="dec-filename"></span>
+                <button type="button" class="clear-btn" id="dec-clear">✕ Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="dec-password">
+            Decryption Password
+            <span class="badge">REQUIRED</span>
+          </label>
+          <div class="pw-wrap">
+            <input
+              type="password"
+              id="dec-password"
+              name="password"
+              placeholder="Enter password used during encoding"
+              required
+            />
+            <button type="button" class="eye-btn" data-target="dec-password">👁</button>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-primary" id="dec-submit">
+          <span class="btn-label">DECODE MESSAGE</span>
+          <span class="btn-spinner" hidden>◌</span>
+        </button>
+
+      </form>
+
+      <!-- Result area -->
+      <div id="dec-result" class="result-box" hidden></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         ANALYZE PANEL
+    ══════════════════════════════════════════ -->
+    <section id="analyze-panel" class="panel">
+      <div class="panel-header">
+        <h2>Steganalysis & Detection</h2>
+        <p class="panel-desc">
+          Scan an image for statistical anomalies that suggest hidden data (LSB steganography).
+          Encryption makes hidden bits look like random noise, which this tool can detect.
+        </p>
+      </div>
+
+      <form id="analyze-form">
+        <!-- Image Upload -->
+        <div class="field">
+          <label for="ana-image">Image to Analyze</label>
+          <div class="drop-zone" id="ana-drop-zone">
+            <input type="file" id="ana-image" name="image" accept=".png,.bmp" hidden />
+            <div class="drop-inner">
+              <span class="drop-icon">🔍</span>
+              <p>Upload image for forensic scan</p>
+            </div>
+            <div class="file-preview" id="ana-preview" hidden>
+              <img id="ana-thumb" src="" alt="preview" />
+              <div class="file-info">
+                <span id="ana-filename"></span>
+                <button type="button" class="clear-btn" id="ana-clear">✕ Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="ana-submit">
+          <span class="btn-label">RUN SCAN</span>
+          <span class="btn-spinner" hidden>◌</span>
+        </button>
+      </form>
+
+      <div id="ana-result" class="result-box" hidden></div>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <p>
+      StegoLab &mdash; Image Steganography Engine &mdash;
+      <span class="accent">LSB v1.0</span>
+      &nbsp;|&nbsp; Extend: Audio · Text · AES · Steganalysis
+    </p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ── Tab switching ──────────────────────────────────────
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(`${tab.dataset.tab}-panel`).classList.add("active");
+      });
+    });
+
+    // ── Password visibility toggle ─────────────────────────
+    document.querySelectorAll(".eye-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        input.type = input.type === "password" ? "text" : "password";
+        btn.textContent = input.type === "password" ? "👁" : "🙈";
+      });
+    });
+
+    // ── Payload mode toggle ───────────────────────────────
+    document.querySelectorAll(".toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.mode;
+        document.getElementById("text-input-group").hidden = (mode !== "text");
+        document.getElementById("file-input-group").hidden = (mode !== "file");
+        updateCapacity();
+      });
+    });
+
+    // ── Drop zone setup ────────────────────────────────────
+    function setupDropZone(dropZoneId, inputId, thumbId, filenameId, previewId, innerId, clearBtnId, onFile) {
+      const zone     = document.getElementById(dropZoneId);
+      const input    = document.getElementById(inputId);
+      const thumb    = document.getElementById(thumbId);
+      const fname    = document.getElementById(filenameId);
+      const preview  = document.getElementById(previewId);
+      const inner    = document.getElementById(innerId) || zone.querySelector(".drop-inner");
+      const clearBtn = document.getElementById(clearBtnId);
+
+      const showPreview = file => {
+        const url = URL.createObjectURL(file);
+        thumb.src = url;
+        fname.textContent = file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+        preview.hidden = false;
+        inner.hidden   = true;
+        if (onFile) onFile(file);
+      };
+
+      const clearFile = () => {
+        input.value = "";
+        preview.hidden = true;
+        inner.hidden   = false;
+        if (onFile) onFile(null);
+      };
+
+      zone.addEventListener("click", e => {
+        if (!e.target.closest(".file-preview")) input.click();
+      });
+      input.addEventListener("change", () => {
+        if (input.files[0]) showPreview(input.files[0]);
+      });
+      clearBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        clearFile();
+      });
+      zone.addEventListener("dragover", e => {
+        e.preventDefault();
+        zone.classList.add("drag-over");
+      });
+      zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        zone.classList.remove("drag-over");
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          const ext = file.name.split(".").pop().toLowerCase();
+          if (!["png","bmp"].includes(ext)) {
+            showResult(dropZoneId.replace("drop-zone", "result"), "error", "Only PNG and BMP files are allowed.");
+            return;
+          }
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          input.files = dt.files;
+          showPreview(file);
+        }
+      });
+    }
+
+    // ── Capacity estimate ─────────────────────────────────
+    const encMsg = document.getElementById("enc-message");
+    const encFile = document.getElementById("enc-secret-file");
+    const encCap = document.getElementById("enc-capacity");
+    const encCnt = document.getElementById("enc-char-count");
+    let currentEncImage = null;
+
+    const getMode = () => document.querySelector(".toggle-btn.active").dataset.mode;
+
+    encMsg.addEventListener("input", () => {
+      if (getMode() === "text") {
+        const bytes = new TextEncoder().encode(encMsg.value).length;
+        encCnt.textContent = bytes + " bytes";
+        updateCapacity();
+      }
+    });
+
+    encFile.addEventListener("change", () => {
+      if (getMode() === "file" && encFile.files[0]) {
+        encCnt.textContent = encFile.files[0].size + " bytes";
+        updateCapacity();
+      }
+    });
+
+    async function updateCapacity() {
+      if (!currentEncImage) { encCap.textContent = ""; return; }
+      
+      const fd = new FormData();
+      fd.append("image", currentEncImage);
+      try {
+        const res = await fetch("/capacity", { method: "POST", body: fd });
+        const data = await res.json();
+        const slots = data.capacity || 0;
+        
+        let used = 0;
+        if (getMode() === "text") {
+          used = new TextEncoder().encode(encMsg.value).length;
+        } else if (encFile.files[0]) {
+          used = encFile.files[0].size;
+        }
+        
+        // Add overhead (headers + salt + nonce + tag + metadata)
+        // Approx 100 bytes to be safe
+        const overhead = 120;
+        const totalUsed = used + (used > 0 ? overhead : 0);
+        
+        const pct = slots > 0 ? Math.min(100, Math.round((totalUsed / slots) * 100)) : 0;
+        encCap.textContent = `Capacity: ${totalUsed}/${slots} bytes (${pct}%)`;
+        encCap.style.color = pct > 90 ? "#ff4d4d" : pct > 60 ? "#ffcc00" : "#00ffcc";
+        
+        if (totalUsed > slots) {
+          encCap.innerHTML += " <br><strong>⚠️ OVER CAPACITY</strong>";
+        }
+      } catch (e) {}
+    }
+
+    setupDropZone("enc-drop-zone","enc-image","enc-thumb","enc-filename","enc-preview","enc-drop-zone","enc-clear", file => { currentEncImage = file; updateCapacity(); });
+    setupDropZone("dec-drop-zone","dec-image","dec-thumb","dec-filename","dec-preview","dec-drop-zone","dec-clear", null);
+    setupDropZone("ana-drop-zone","ana-image","ana-thumb","ana-filename","ana-preview","ana-drop-zone","ana-clear", null);
+
+    // ── Result display ─────────────────────────────────────
+    function showResult(id, type, html) {
+      const el = document.getElementById(id);
+      el.hidden  = false;
+      el.className = "result-box " + type;
+      el.innerHTML = html;
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // ── ENCODE form submit ─────────────────────────────────
+    document.getElementById("encode-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const form    = e.target;
+      const submit  = document.getElementById("enc-submit");
+      const label   = submit.querySelector(".btn-label");
+      const spinner = submit.querySelector(".btn-spinner");
+
+      // Loading state
+      label.hidden   = true;
+      spinner.hidden = false;
+      submit.disabled = true;
+      document.getElementById("enc-result").hidden = true;
+
+      try {
+        const fd = new FormData(form);
+        const res = await fetch("/encode", { method: "POST", body: fd });
+
+        if (res.ok) {
+          const blob = await res.blob();
+          const url  = URL.createObjectURL(blob);
+          const a    = document.createElement("a");
+          a.href     = url;
+          a.download = "stego_output.png";
+          a.click();
+          URL.revokeObjectURL(url);
+          showResult("enc-result","success",
+            `<span class="res-icon">✓</span>
+             <div><strong>Success!</strong> Your encrypted stego image is ready.<br>
+             <small>Data hidden with AES-256-GCM and SHA256 integrity check.</small></div>`
+          );
+        } else {
+          const data = await res.json();
+          showResult("enc-result","error",`<span class="res-icon">✕</span><div>${data.error || "Unknown error."}</div>`);
+        }
+      } catch (err) {
+        showResult("enc-result","error",`<span class="res-icon">✕</span><div>Network error: ${err.message}</div>`);
+      } finally {
+        label.hidden   = false;
+        spinner.hidden = true;
+        submit.disabled = false;
+      }
+    });
+
+    // ── DECODE form submit ─────────────────────────────────
+    document.getElementById("decode-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const form    = e.target;
+      const submit  = document.getElementById("dec-submit");
+      const label   = submit.querySelector(".btn-label");
+      const spinner = submit.querySelector(".btn-spinner");
+
+      label.hidden    = true;
+      spinner.hidden  = false;
+      submit.disabled = true;
+      document.getElementById("dec-result").hidden = true;
+
+      try {
+        const fd  = new FormData(form);
+        const res = await fetch("/decode", { method: "POST", body: fd });
+
+        if (res.ok) {
+          const contentType = res.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            const data = await res.json();
+            showResult("dec-result","success",
+              `<span class="res-icon">✓</span>
+               <div><strong>Secret Message:</strong>
+               <div class="extracted-msg">${escapeHtml(data.message)}</div>
+               <button class="copy-btn" onclick="copyText(this,'${escapeAttr(data.message)}')">⎘ Copy</button></div>`
+            );
+          } else {
+            // It's a file
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const disposition = res.headers.get("content-disposition");
+            let filename = "extracted_file";
+            if (disposition && disposition.indexOf('filename=') !== -1) {
+              filename = disposition.split('filename=')[1].replaceAll('"', '');
+            }
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            a.click();
+            showResult("dec-result","success",
+              `<span class="res-icon">✓</span>
+               <div><strong>Success!</strong> File <code>${filename}</code> has been extracted and downloaded.</div>`
+            );
+          }
+        } else {
+          const data = await res.json();
+          showResult("dec-result","error",`<span class="res-icon">✕</span><div>${data.error || "Decryption failed."}</div>`);
+        }
+      } catch (err) {
+        showResult("dec-result","error",`<span class="res-icon">✕</span><div>Network error.</div>`);
+      } finally {
+        label.hidden    = false;
+        spinner.hidden  = true;
+        submit.disabled = false;
+      }
+    });
+
+    // ── ANALYZE form submit ────────────────────────────────
+    document.getElementById("analyze-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const submit  = document.getElementById("ana-submit");
+      const label   = submit.querySelector(".btn-label");
+      const spinner = submit.querySelector(".btn-spinner");
+
+      label.hidden    = true;
+      spinner.hidden  = false;
+      submit.disabled = true;
+      document.getElementById("ana-result").hidden = true;
+
+      try {
+        const res = await fetch("/analyze", { method: "POST", body: new FormData(e.target) });
+        const data = await res.json();
+        
+        if (res.ok) {
+          const color = data.verdict.includes("Suspicious") ? "var(--danger)" : "var(--success)";
+          showResult("ana-result", "info", `
+            <div class="ana-grid">
+              <div class="ana-verdict" style="color: ${color}"><strong>Verdict: ${data.verdict}</strong></div>
+              <div class="ana-stat">Entropy Score: <code>${data.entropy}</code> / 1.0</div>
+              <div class="ana-stat">Chi-Stat: <code>${data.chi_stat}</code></div>
+              <p><small>${data.details}</small></p>
+            </div>
+          `);
+        } else {
+          showResult("ana-result", "error", data.error);
+        }
+      } catch (err) {
+        showResult("ana-result", "error", "Scan failed.");
+      } finally {
+        label.hidden = false;
+        spinner.hidden = true;
+        submit.disabled = false;
+      }
+    });
+
+    // ── Helpers ────────────────────────────────────────────
+    function escapeHtml(s) {
+      return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function escapeAttr(s) {
+      return s.replace(/'/g,"\\'").replace(/\n/g,"\\n");
+    }
+    window.copyText = (btn, text) => {
+      navigator.clipboard.writeText(text.replace(/\\n/g,"\n"));
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => btn.textContent = "⎘ Copy", 2000);
+    };
+
+  })();
+  </script>
+</body>
+</html>
